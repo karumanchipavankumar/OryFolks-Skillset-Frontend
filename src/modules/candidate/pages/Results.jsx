@@ -94,31 +94,33 @@ export default function CandidateResults() {
 
     if (attempt.resultStatus === 'TERMINATED') {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: '700', color: '#bb2e2e', backgroundColor: '#fde8e8', border: '1px solid #f8b4b4', padding: '4px 10px', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-          <ShieldAlert style={{ width: '11px', height: '11px' }} />Terminated
+        <span className="results-status-chip" style={{ color: '#bb2e2e', backgroundColor: '#fde8e8', borderColor: '#f8b4b4' }}>
+          <ShieldAlert className="results-chip-icon" />
+          <span>Terminated</span>
         </span>
       );
     }
     if (isInProgress) {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: '700', color: '#2F6BFF', backgroundColor: 'rgba(47,107,255,0.08)', border: '1px solid rgba(47,107,255,0.2)', padding: '4px 10px', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-          Active
+        <span className="results-status-chip" style={{ color: '#2F6BFF', backgroundColor: 'rgba(47,107,255,0.08)', borderColor: 'rgba(47,107,255,0.2)' }}>
+          <span>Active</span>
         </span>
       );
     }
     if (!isPublished) {
       return (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: '700', color: '#9c7400', backgroundColor: '#fdf3da', border: '1px solid #f5e2b3', padding: '4px 10px', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-          <Clock style={{ width: '11px', height: '11px' }} />Pending
+        <span className="results-status-chip" style={{ color: '#9c7400', backgroundColor: '#fdf3da', borderColor: '#f5e2b3' }}>
+          <Clock className="results-chip-icon" />
+          <span>Pending</span>
         </span>
       );
     }
     const color = attempt.resultStatus === 'PASSED' ? { text: '#0a7a52', bg: '#e7f7f0', border: '#c3ebd7' } :
       { text: '#bb2e2e', bg: '#fde8e8', border: '#f8b4b4' };
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: '700', color: color.text, backgroundColor: color.bg, border: `1px solid ${color.border}`, padding: '4px 10px', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-        {attempt.resultStatus === 'PASSED' && <CheckCircle2 style={{ width: '11px', height: '11px' }} />}
-        {attempt.resultStatus?.replace('_', ' ')}
+      <span className="results-status-chip" style={{ color: color.text, backgroundColor: color.bg, borderColor: color.border }}>
+        {attempt.resultStatus === 'PASSED' && <CheckCircle2 className="results-chip-icon" />}
+        <span>{attempt.resultStatus?.replace('_', ' ')}</span>
       </span>
     );
   };
@@ -131,19 +133,19 @@ export default function CandidateResults() {
       isInProgress ||
       attempt.resultStatus === 'TERMINATED'
     ) {
-      return <span style={{ color: '#9ca3af', fontSize: '13px' }}>—</span>;
+      return <span className="results-dash">—</span>;
     }
     if (!isPublished) return (
-      <span style={{ fontSize: '12px', color: '#9c7400', fontWeight: '600', fontFamily: 'monospace' }}>Under Review</span>
+      <span className="results-under-review">Under Review</span>
     );
     if (!attempt.assignedLevel || !['L1', 'L2', 'L3', 'L4', 'L5'].includes(attempt.assignedLevel)) {
-      return <span style={{ color: '#9ca3af', fontSize: '13px' }}>—</span>;
+      return <span className="results-dash">—</span>;
     }
     const color = getTierColor(attempt.assignedLevel);
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '4px 12px', borderRadius: '999px', backgroundColor: color + '18', border: `1px solid ${color}40`, color }}>
-        <span style={{ fontSize: '12px', fontWeight: '800', fontFamily: 'monospace' }}>{attempt.assignedLevel}</span>
-        <span style={{ fontSize: '11.5px', fontWeight: '600' }}>{attempt.assignedLevelTitle || getLevelTitle(attempt.assignedLevel)}</span>
+      <span className="results-level-pill" style={{ backgroundColor: color + '18', borderColor: color + '40', color }}>
+        <span className="results-level-code">{attempt.assignedLevel}</span>
+        <span className="results-level-title">{attempt.assignedLevelTitle || getLevelTitle(attempt.assignedLevel)}</span>
       </span>
     );
   };
@@ -225,98 +227,88 @@ export default function CandidateResults() {
       </div>
 
       {/* ── Results Table ── */}
-      <div style={{ backgroundColor: '#ffffff', border: '1px solid #E4EAF2', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 4px rgba(11,31,56,0.05)' }}>
-        {/* Table header */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr 1.4fr 1.2fr 0.8fr', gap: '0', borderBottom: '1px solid #EEF2F8', backgroundColor: '#F8FAFC' }}>
-          {['Certification', 'Date', 'Level', 'Status', 'Action'].map((h, i) => (
-            <div key={h} style={{
-              padding: '14px 20px', fontSize: '10.5px', fontWeight: '700', fontFamily: 'monospace',
-              color: '#5C6B82', textTransform: 'uppercase', letterSpacing: '0.6px',
-              textAlign: 'center'
-            }}>
-              {h}
-            </div>
-          ))}
-        </div>
-
-        {/* Rows */}
-        {filtered.length > 0 ? filtered.map((attempt, idx) => {
-          const isInProgress = attempt.resultStatus === 'IN_PROGRESS' || !attempt.submittedAt;
-          return (
-            <div key={attempt.attemptId}
-              style={{
-                display: 'grid', gridTemplateColumns: '2fr 1.2fr 1.4fr 1.2fr 0.8fr',
-                borderBottom: idx < filtered.length - 1 ? '1px solid #EEF2F8' : 'none',
-                transition: 'background-color 0.15s ease',
-                backgroundColor: '#fff',
-                alignItems: 'center'
-              }}
-              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F9FAFC'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#fff'}
-            >
-              {/* Certification */}
-              <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ fontWeight: '700', fontSize: '13.5px', color: '#0E1B2E', marginBottom: '4px', textAlign: 'center' }}>
-                  {attempt.examTitle}
-                </div>
-                <span style={{
-                  display: 'inline-block', fontSize: '10px', fontWeight: '700', fontFamily: 'monospace',
-                  color: '#6b7a92', backgroundColor: '#EEF2F8', padding: '2px 8px',
-                  borderRadius: '6px', textTransform: 'uppercase', letterSpacing: '0.5px'
-                }}>
-                  {attempt.stack} Stack
-                </span>
-              </div>
-
-              {/* Date */}
-              <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'center' }}>
-                {isInProgress ? (
-                  <span style={{ fontSize: '11px', color: '#2F6BFF', fontWeight: '700', fontFamily: 'monospace' }}>In Progress</span>
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#5C6B82', fontSize: '12.5px', fontFamily: 'monospace' }}>
-                    <Calendar style={{ width: '12px', height: '12px', color: '#8A99AE' }} />
-                    <span>{parseUTCDate(attempt.submittedAt)?.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) ?? '—'}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Level */}
-              <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'center' }}>
-                {getLevelBadge(attempt)}
-              </div>
-
-              {/* Status */}
-              <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'center' }}>
-                {getStatusChip(attempt)}
-              </div>
-
-              {/* Action */}
-              <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'center' }}>
-                <button
-                  onClick={() => navigate(`/candidate/result-view/${attempt.attemptId}`)}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '5px',
-                    padding: '8px 14px', borderRadius: '10px',
-                    backgroundColor: 'rgba(47,107,255,0.08)',
-                    border: '1px solid rgba(47,107,255,0.15)',
-                    color: '#2F6BFF', fontWeight: '700', fontSize: '12px',
-                    cursor: 'pointer', transition: 'all 0.18s ease',
-                    whiteSpace: 'nowrap'
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#2F6BFF'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = '#2F6BFF'; }}
-                  onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'rgba(47,107,255,0.08)'; e.currentTarget.style.color = '#2F6BFF'; e.currentTarget.style.borderColor = 'rgba(47,107,255,0.15)'; }}
+      <div className="results-table-card">
+        <table className="results-table">
+          <colgroup>
+            <col className="results-col-cert" />
+            <col className="results-col-date" />
+            <col className="results-col-level" />
+            <col className="results-col-status" />
+            <col className="results-col-action" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th className="results-head-cell">Certification</th>
+              <th className="results-head-cell">Date</th>
+              <th className="results-head-cell">Level</th>
+              <th className="results-head-cell">Status</th>
+              <th className="results-head-cell">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length > 0 ? filtered.map((attempt, idx) => {
+              const isInProgress = attempt.resultStatus === 'IN_PROGRESS' || !attempt.submittedAt;
+              return (
+                <tr
+                  key={attempt.attemptId}
+                  className={`results-table-row${idx < filtered.length - 1 ? ' has-border' : ''}`}
                 >
-                  <Eye style={{ width: '12px', height: '12px' }} />
-                  <span>View</span>
-                </button>
-              </div>
-            </div>
-          );
-        }) : (
-          <div style={{ padding: '64px 20px', textAlign: 'center', color: '#8A99AE', fontSize: '14px', fontWeight: '500' }}>
-            No certification attempts found.
-          </div>
-        )}
+                  {/* Certification */}
+                  <td className="results-cell results-cell-cert">
+                    <div className="results-cell-cert-inner">
+                      <div className="results-cert-title">
+                        {attempt.examTitle}
+                      </div>
+                      <span className="results-stack-badge">
+                        {attempt.stack} Stack
+                      </span>
+                    </div>
+                  </td>
+
+                  {/* Date */}
+                  <td className="results-cell results-cell-date">
+                    {isInProgress ? (
+                      <span className="results-in-progress">In Progress</span>
+                    ) : (
+                      <div className="results-cell-date-inner">
+                        <Calendar className="results-date-icon" />
+                        <span>{parseUTCDate(attempt.submittedAt)?.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) ?? '—'}</span>
+                      </div>
+                    )}
+                  </td>
+
+                  {/* Level */}
+                  <td className="results-cell results-cell-level">
+                    {getLevelBadge(attempt)}
+                  </td>
+
+                  {/* Status */}
+                  <td className="results-cell results-cell-status">
+                    {getStatusChip(attempt)}
+                  </td>
+
+                  {/* Action */}
+                  <td className="results-cell results-cell-action">
+                    <button
+                      type="button"
+                      className="results-view-btn"
+                      onClick={() => navigate(`/candidate/result-view/${attempt.attemptId}`)}
+                    >
+                      <Eye className="results-view-icon" />
+                      <span>View</span>
+                    </button>
+                  </td>
+                </tr>
+              );
+            }) : (
+              <tr>
+                <td colSpan={5} className="results-empty-cell">
+                  No certification attempts found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );
